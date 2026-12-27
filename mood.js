@@ -101,18 +101,19 @@ function pausePage(){
  const micro=facing()==='micro', undecided=facing()==='either'
  const type=micro?'micro':answers.rest&&answers.rest!=='any'?answers.rest:
  ['flat','bright'].includes(answers.mood)?'play':'sense'
- const [title,body]=smallIdeas[type][ideaIndex%2]
+ const ideas=journey?[['把這一刻留給自己',chapters[journey.id].task],...smallIdeas[type]]:smallIdeas[type]
+ const [title,body]=ideas[ideaIndex%ideas.length]
  const mins=micro?(gentle()?4:10):gentle()?2:5
  return `<section class="quiz-shell care"><div class="quiz-header"><button class="textlink" data-action="revise">改一下回答</button><button class="textlink" data-action="backHome">回首頁</button></div>
  <article class="panel careBox"><div class="skyline">${vista()}</div><div class="careBody">
  <div class="tags"><span class="tag">${micro?'家門口走走':undecided?'先試一小步':'留在原地'}</span><span class="tag light">約 ${mins} 分鐘</span><span class="tag light">不用花錢</span></div>
  <h1 class="quiz-title" tabindex="-1">${title}</h1>
- <p class="careIntro">你說${moodLine[answers.mood]}。${gentle()?'電量不多，先把這件事縮小一點。':'留幾分鐘給自己，看看喜不喜歡。'}</p>
+ <p class="careIntro">${reflection()}。${gentle()?'電量不多，先把這件事縮小一點。':'留幾分鐘給自己，看看喜不喜歡。'}</p>
  <p class="careTask">${body}${micro?' 去程最多 '+mins/2+' 分鐘，留一半時間回家。':''}</p>
  <p class="sub">可以隨時停下來，今天這樣就很好。</p>
  <div class="buttonrow"><button class="btn primary" data-action="newIdea">換一件小事</button>
  ${micro?'<button class="btn secondary" data-action="inside">還是留在家</button>':'<button class="btn secondary" data-action="goOut">也看看附近</button>'}</div>
- <div class="careFoot"><button class="textlink" data-action="quiz">重新測驗</button><span>這是生活提案，無須打卡。</span></div>
+ <div class="careSwitch">${characterLink()}${activityButton()}</div><div class="careFoot"><button class="textlink" data-action="quiz">重新測驗</button><span>這是生活提案，無須打卡。</span></div>
  </div></article></section>`
 }
 // Use venue type and route estimates only. Do not infer today's crowd, noise or seating.
@@ -148,8 +149,9 @@ function moodReason(p,a){
  f.green?'可以先看一會兒綠意。':f.water?'可以從看水景開始。':f.gallery?'挑一個有興趣的展區就夠了。':'到這裡換個環境，走到想停的地方就好。'
  const task=gentle()?'電量不多，只排一站，停留約 '+a.stay+' 分鐘。':
  ({flat:'試著找一個平常會錯過的小細節。',busy:'先花一分鐘看看遠處。',bright:'可以拍一張今天最喜歡的畫面。',blue:'不用急著逛完，想回去就回去。',unsure:'先看看，喜歡再多待一會兒。'})[answers.mood]
- return `<div class="careWhy"><strong>你說${moodLine[answers.mood]}</strong><p>${why}${task}</p></div>`
+ return `<div class="careWhy"><strong>${reflection()}</strong><p>${why}${journey&&!gentle()?'':task}</p>${storyReason(p)}</div>`
 }
 function moodActions(){
- return answers.energy?`<div class="careSwitch"><button class="textlink" data-action="revise">調整心情回答</button><button class="textlink" data-action="inside">想留在原地</button></div>`:''
+ if(journey)return `<div class="careSwitch">${characterLink()}<button class="textlink" data-bookact="back">修改故事選擇</button><button class="textlink" data-bookact="homeTask">留在原地</button></div>`
+ return answers.energy?`<div class="careSwitch">${characterLink()}<button class="textlink" data-action="revise">調整心情回答</button><button class="textlink" data-action="inside">想留在原地</button></div>`:''
 }

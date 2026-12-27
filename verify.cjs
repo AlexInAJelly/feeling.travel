@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');const mock={innerHTML:'',textContent:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){}};const context={console,process,URL,TextEncoder,TextDecoder,DataView,Uint8Array,ArrayBuffer,Blob,Response,DecompressionStream,localStorage:{getItem(){return null},setItem(){}},document:{querySelector:()=>mock,querySelectorAll:()=>[],addEventListener(){}},window:{scrollTo(){}},setTimeout,clearTimeout,navigator:{},assert};
-let c=vm.createContext(context);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+'\n'+fs.readFileSync('dist/preferences.js','utf8')+'\n'+['credits','photos','local','trip','mood','app'].map(f=>fs.readFileSync('dist/'+f+'.js','utf8')).join('\n')+`
+let c=vm.createContext(context);vm.runInContext(fs.readFileSync('data.js','utf8')+'\n'+fs.readFileSync('preferences.js','utf8')+'\n'+['credits','photos','local','trip','mood','story','app'].map(f=>fs.readFileSync(''+f+'.js','utf8')).join('\n')+`
 assert.equal(basePlaces.length,124);assert.equal(new Set(basePlaces.map(p=>p.city)).size,22);
 Date.now=()=>Date.UTC(2026,11,19,6);for(const p of basePlaces){resultPlace=p;const links=compareTrip(p);if(visitPlan(p))assert(result().includes(links));assert.equal(links.split('google.com/search?q=').length,6);assert(decodeURIComponent(links).includes('site:liontravel.com '+p.name+' 一日遊'));}
 assert(home().includes('30 秒心情測驗')); for(const city of cities){userCity=city[0];assert(rank().length>0);assert(rank()[0].city===userCity || !isIsland(userCity));}
@@ -77,6 +77,38 @@ simulate('unsure','low','out','pair','60')
 assert.equal(page,'empty');assert(emptyPage().includes('data-action="inside"'))
 nav('home');assert(!answers.energy&&prefs.total==='240')
 console.log('P0 branch and limit checks passed',samples)
+Date.now=()=>Date.UTC(2026,11,19,6)
+const foundRoles=new Set()
+for(let book=0;book<4;book++){
+ for(let code=0;code<4096;code++){
+  journey={id:book,picks:Array.from({length:6},(_,i)=>(code>>(2*i))&3)}
+  const a=storyAnswers()
+  assert(companions[a.role]&&landscape[a.land])
+  foundRoles.add(a.role)
+ }
+ bookClick({book:String(book)})
+ for(const n of [0,2,2,0,1,2]){
+  assert.equal(page,'story')
+  assert(storyPage().includes(chapters[book].title))
+  bookClick({choice:String(n)})
+ }
+ assert.equal(page,'character')
+ assert(characterPage().includes('分享角色卡'))
+ bookClick({bookact:'plan'})
+ assert.equal(page,'result')
+ assert(result().includes('看今日角色'))
+ assert(visitPlan(resultPlace).back-visitPlan(resultPlace).now<=120)
+ bookClick({bookact:'card'});bookClick({bookact:'back'})
+ assert.equal(journey.picks.length,5)
+ bookClick({choice:'0'});bookClick({bookact:'homeTask'})
+ assert.equal(page,'pause')
+ bookClick({bookact:'begin'});assert(pending)
+ bookClick({feel:String(book%3)});assert(!pending&&feedback)
+ bookClick({bookact:'close'});assert(!feedback)
+ nav('home');assert(!journey)
+}
+assert.equal(foundRoles.size,4)
+console.log('P1 16384 answer combinations, 4 stories, 4 characters, trip, revision and feedback passed')
 let obj={Attractions:[{AttractionID:'test',AttractionName:'測試景點',PositionLat:25.05,PositionLon:121.51,PostalAddress:'臺北市中正區',Description:'博物館'}]};
 (async()=>{await importData(new TextEncoder().encode(JSON.stringify(obj)).buffer,'places');assert(placeList.some(p=>p.id==='gov-test'));console.log('Verified homepage, quiz/result, 22 cities, category rankings, map links, explore, providers, favorites, source page, government import.')})().catch(e=>{console.error(e);process.exitCode=1});
 `,c);

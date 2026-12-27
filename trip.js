@@ -139,7 +139,7 @@ function result(){
  const when=period(p,new Date(Date.now()+28800000)).slice(0,2).map(fmtClock).join('–')
  return `<div class="resulthead"><div><div class="eyebrow">你的出遊提案</div><h1>${answers.energy?(gentle()?'今天，近一點就好':'這裡，想去看看嗎？'):'就去這裡吧！'}</h1></div><button class="btn secondary" data-action="reroll">換一個地方</button></div>
  <article class="resulthero nowcard">${realPhoto(p,false,'',true)}
- <div class="result-details"><div class="tags"><span class="tag">${E(p.city)}</span><span class="tag light">${categories[p.cat].name}</span><span class="tag light">${a.start-a.now} 分鐘後出發</span></div>
+ <div class="result-details"><div class="tags"><span class="tag">${E(p.city)}</span><span class="tag light">${categories[p.cat].name}</span>${feelingTag(p)}<span class="tag light">${a.start-a.now} 分鐘後出發</span></div>
  <h2>${E(p.name)}</h2>${moodReason(p,a)}<p class="reason">${E(p.desc)}</p>
  <div class="metrics">${[['今天出發',fmtClock(a.start)],['預計回到起點',fmtClock(a.back)],['每人預留',a.price?'$'+a.price:'$0']].map(([k,v])=>`<div class="metric"><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>
  <div class="routeNote">從 ${E(pointLabel())} · ${modes[transport]}約 ${a.t} 分鐘 · 直線 ${km(p).toFixed(1)} km</div>
@@ -148,7 +148,7 @@ function result(){
  <div class="routeNote">${label} ${when} · ${link(pmap(p),'查營業狀態與評價')}</div>
  <div class="help">依距離與常態時段估算，未查即時班次、臨時公休或天候。${transport==='transit'?'請確認末班車。':''}</div>
  </div></article>
- ${moodActions()}${compactFields()}
+ <div class="careSwitch">${activityButton()}</div>${moodActions()}${compactFields()}
  <div class="two-col"><section class="panel"><h2>今天的小行程</h2><ul class="timeline">${timeline(p)}</ul>
  <p class="routeNote">每人預留 NT$ ${a.price} · 來回交通 ${costs.fare}、門票 ${costs.ticket}、吃喝 ${a.price-costs.fare-costs.ticket} 元</p>
  <p class="aside-note">費用為規劃用估算，未含購物或額外消費。實際票價請查官方資訊。</p></section>

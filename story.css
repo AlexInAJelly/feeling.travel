@@ -1,0 +1,53 @@
+.shelves{margin:4px 0 30px}
+.shelfHead,.afterTrip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.shelfHead h2{margin:0;font-size:24px;letter-spacing:-.035em}
+.shelfHead span,.bookPage small,.bookPage .quiz-header{color:#55695e;font-size:14px}
+.books{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.books button{border:1px solid #213c2814;border-radius:21px;display:flex;align-items:center;text-align:left;padding:14px;gap:14px;background:#f3eedb;transition:transform .18s}
+.books button:hover{transform:translateY(-3px)}
+.books button:nth-child(2){background:#fae9dd}
+.books button:nth-child(3){background:#e0eef1}
+.books button:nth-child(4){background:#e9efda}
+.books strong,.books small{display:block}
+.books small{margin-top:5px;color:#526155;line-height:1.5}
+.books strong{font-size:18px}
+.books b{color:#577562;font-size:19px}
+.tileArt{display:block;aspect-ratio:1;background:url(companions.png) no-repeat;background-size:202% 202%;background-position:0.5% 0.5%}
+.a1{background-position:99.5% 0.5%}
+.a2{background-position:0.5% 99.5%}
+.a3{background-position:99.5% 99.5%}
+.books .tileArt{flex:0 0 34%;border-radius:50%}
+.bookPage{max-width:980px;margin:0 auto}
+.bookPanel{display:grid;grid-template-columns:43% 1fr;align-items:center;background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.bookPanel>.tileArt{width:90%;border-radius:50% 50% 10px 10px;margin:5%;box-shadow:0 0 0 6px #f7f5eb}
+.bookText{min-width:0;padding:clamp(20px,3vw,36px);line-height:1.75}
+.bookText p{margin:14px 0 20px}
+.bookText h2{line-height:1.5;margin:10px 0;font-size:23px}
+.bookMeter{height:4px;border-radius:10px;background:#eff1e7;overflow:hidden;margin:18px 0}
+.bookMeter div{height:100%;background:#668d67}
+.bookChoice{display:flex;align-items:center;gap:14px;width:100%;border:1px solid #d9e3d5;border-radius:15px;padding:12px;margin:9px 0;text-align:left;font-weight:500}
+.bookChoice span{display:grid;place-items:center;border-radius:50%;color:#35604e;background:#ebf2e9;font-weight:700;flex:0 0 32px;height:32px;font-size:14px}
+.bookChoice:hover{background:#f5f9ee;border-color:#9fb88f}
+.bookText small{display:block;margin-top:16px;font-size:13px}
+.printCard{text-align:center;background:#faf7eb;padding:16px 16px 24px;box-shadow:0 6px 24px #44362115;margin:22px;color:#225742}
+.printCard .tileArt{margin-bottom:18px}
+.printCard span{font-size:13px;letter-spacing:.12em}
+.printCard p{margin:4px 0}
+.bookBtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bookBtns .btn{padding:11px 16px;font-size:15px;flex:1 0 auto}
+.littleStep,.afterTrip{background:#edf3e6;border-radius:16px;padding:16px 20px;margin:16px 0}
+.littleStep p{margin:4px 0}
+.sharing{border-top:1px solid var(--line);padding-top:18px;margin-top:14px}
+.bookText .adjust{margin:10px 0}
+.bookText .locationbar{display:grid;grid-template-columns:1fr;padding:10px;gap:12px}
+.bookText .field{width:100%;border:0;padding:0}
+.bookText .locicon{display:none}
+.careSwitch{flex-wrap:wrap}
+@media(max-width:1050px){.books{grid-template-columns:1fr 1fr}.books .tileArt{flex-basis:80px}.navwrap nav{gap:0}.navwrap .nav{padding:0 8px}}
+@media(min-width:651px) and (max-width:900px){.navwrap{padding:0 12px;gap:6px}.navwrap .nav{padding:0 5px;font-size:14px}.navwrap .desktop,.navwrap .data-link{display:none}.navwrap .navright{gap:2px}}
+@media(max-width:740px){.bookPanel{display:block}.bookPanel>.tileArt{width:148px;margin:22px auto 0}.bookText{padding:20px}.bookText h1{font-size:24px}.bookText h2{font-size:20px}.bookText p{margin:8px 0 14px}.bookChoice{padding:9px;font-size:15px}.printCard{max-width:330px;margin:18px auto 0;width:88%;padding:12px 12px 18px}.bookPage .quiz-header{gap:5px}.shelfHead h2{font-size:20px}.shelfHead span{font-size:12px}.books{gap:9px}.books button{padding:10px;gap:9px}.books .tileArt{flex-basis:52px}.books strong{font-size:15px}.books small{font-size:12px}.navwrap .nav{padding:0 1px}}
+@media(max-width:550px){.books button{display:grid;grid-template-columns:42px 1fr;gap:6px}.books button>span:last-child{display:contents}.books small{grid-column:1/-1;margin:0}.books b{display:none}.books .tileArt{width:42px}.books strong{font-size:clamp(13px,3.9vw,16px)}.books button{padding:9px}.navwrap .nav{font-size:clamp(12px,3.6vw,14px)}.shelves{margin:0 0 16px}.shelfHead{margin-bottom:10px}.hero .data-summary{display:none}}
+.bookText .locationbar .vert{display:none}
+.bookText .locationbar .field,.bookText .locationbar .gps{grid-column:1;grid-row:auto;width:100%}
+.bookPage .quiz-title:focus{outline:none}
+@media(max-width:550px){.books button{min-width:0}.books small{letter-spacing:-.025em}}
