@@ -1,0 +1,41 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const mock={innerHTML:'',textContent:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){}};const context={console,process,URL,TextEncoder,TextDecoder,DataView,Uint8Array,ArrayBuffer,Blob,Response,DecompressionStream,localStorage:{getItem(){return null},setItem(){}},document:{querySelector:()=>mock,querySelectorAll:()=>[],addEventListener(){}},window:{scrollTo(){}},setTimeout,clearTimeout,navigator:{},assert};
+let c=vm.createContext(context);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+'\n'+fs.readFileSync('dist/preferences.js','utf8')+'\n'+['credits','photos','local','trip','app'].map(f=>fs.readFileSync('dist/'+f+'.js','utf8')).join('\n')+`
+assert.equal(basePlaces.length,124);assert.equal(new Set(basePlaces.map(p=>p.city)).size,22);
+Date.now=()=>Date.UTC(2026,11,19,6);for(const p of basePlaces){resultPlace=p;const links=compareTrip(p);if(visitPlan(p))assert(result().includes(links));assert.equal(links.split('google.com/search?q=').length,6);assert(decodeURIComponent(links).includes('site:liontravel.com '+p.name+' 一日遊'));}
+assert(home().includes('30 秒心情測驗')); for(const city of cities){userCity=city[0];assert(rank().length>0);assert(rank()[0].city===userCity || !isIsland(userCity));}
+userCity='臺北市'; answers={mood:'relax',environment:'indoor',time:'240',food:'cafe'};quizResult=true;resultPlace=rank()[0];assert(result().includes('Google Maps'));assert(result().includes('出遊提案'));assert(getFood(resultPlace).length===2);assert(direction(resultPlace).startsWith('https://www.google.com/maps/dir/'));for(const cat of Object.keys(categories)){assert(rank(false,cat).every(p=>p.cat===cat))}
+refreshFeed();assert(explore().includes('隨意探索'));assert(tours().includes('雄獅旅遊'));assert(savedPage().includes('沒有收藏'));assert(sources().includes('同步官方資料'));
+assert.equal(home().split('data-pref=').length-1,9);
+prefs={region:'臺北市',ticket:'free',total:'120',ride:'30'};
+let options=rank();assert(options.length);assert(options.every(p=>duration(p)<=120&&eta(p)<=30&&p.city==='臺北市'&&ticketType(p)==='free'));
+prefs={region:'高雄市',ride:'15'};assert.equal(rank().length,0);assert(emptyPage().includes('沒有符合'));
+prefs={region:'北部',ticket:'paid'};assert(rank().length);assert(rank().every(p=>ticketType(p)==='paid'));
+prefs={};console.log('Preference controls, short trips, ticket filters and no match passed');
+answers={};quizResult=false;userCity='臺北市';readOrigin({value:'淡江大學'});assert.equal(userCity,'新北市');assert(point());let lin=basePlaces[16];assert(km(lin)>18&&km(lin)<20);assert(!visitPlan(lin,22*60+15));assert(!getFood(lin)[0].query);console.log(rank().slice(0,4).map(p=>[p.name,km(p)]));assert(km(rank()[0])<2);console.log(km(lin),rank()[0].name,restaurants.length,basePlaces.filter(p=>getFood(p).some(f=>!f.query)).length);origin='';
+for(const h of [10,14,16,18,20,22]){
+Date.now=()=>Date.UTC(2026,11,19,h-8);let missing=[],n=0;
+for(let [city] of cities){userCity=city;let a=rank();if(!a.length)missing.push(city);prefs={total:'120',budget:'500'};let b=rank();if(b.length)n++;for(let p of b){let x=visitPlan(p);assert(x.back<=x.now+120&&x.start-x.now<=30&&x.price<=500)}prefs={}}
+console.log(h,22-missing.length,n,missing.join(' '));
+origin='淡江大學';userCity='新北市';console.log(rank()[0]?.name,rank()[0]&&departure(rank()[0]));origin='';}
+let count=0;
+for(const mode of Object.keys(modes))for(let h of [6,10,14,16,18,20,22,23]){
+ transport=mode;Date.now=()=>Date.UTC(2026,11,19,h-8)
+ for(const [city] of cities)for(const total of [60,120,240]){
+  userCity=city;answers={time:String(total)};prefs={ride:'30',budget:'500'}
+  for(const p of rank()){
+    const plan=visitPlan(p)
+    assert(plan.start-plan.now<=30&&plan.start>=plan.now&&plan.price<=500&&plan.t<=30)
+    assert(plan.arr+plan.stay<=plan.close&&plan.back<1440&&plan.back-plan.now<=total)
+    count++
+  }
+ }
+}
+console.log('validated timed options',count)
+transport='transit';userCity='臺北市';prefs={};answers={};Date.now=()=>Date.UTC(2026,11,19,6)
+assert(!visitPlan(basePlaces[7]));assert(!visitPlan(basePlaces[16],1320))
+assert(mealStatus({hours:'星期六: 11:00 – 14:00星期日: 休息'},735)===1)
+assert(mealStatus({hours:'星期六: 11:00 – 14:00星期日: 休息'},930)===-1)
+
+let obj={Attractions:[{AttractionID:'test',AttractionName:'測試景點',PositionLat:25.05,PositionLon:121.51,PostalAddress:'臺北市中正區',Description:'博物館'}]};
+(async()=>{await importData(new TextEncoder().encode(JSON.stringify(obj)).buffer,'places');assert(placeList.some(p=>p.id==='gov-test'));console.log('Verified homepage, quiz/result, 22 cities, category rankings, map links, explore, providers, favorites, source page, government import.')})().catch(e=>{console.error(e);process.exitCode=1});
+`,c);
