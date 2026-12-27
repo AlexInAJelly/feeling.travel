@@ -51,3 +51,39 @@
 .bookText .locationbar .field,.bookText .locationbar .gps{grid-column:1;grid-row:auto;width:100%}
 .bookPage .quiz-title:focus{outline:none}
 @media(max-width:550px){.books button{min-width:0}.books small{letter-spacing:-.025em}}
+.assessment{max-width:760px;margin:0 auto}
+.assessment .quiz-header{margin:0 0 16px}
+.questionBox,.interpret,.nextAction,.resultShare{padding:clamp(20px,4vw,40px);border:1px solid var(--line);background:white;border-radius:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.testLabel{display:flex;gap:14px;align-items:center;font-size:18px}
+.testLabel .tileArt{flex:0 0 52px;border-radius:50%}
+.assessment .bookMeter{margin:20px 0 26px}
+.assessment .quiz-title{font-size:clamp(22px,3.3vw,30px);line-height:1.45;letter-spacing:-.03em}
+.assessment .sub{margin:6px 0 22px;font-size:15px}
+.assessment .bookChoice{padding:14px 16px;line-height:1.55;font-size:17px}
+.assessment small{display:block;line-height:1.7;margin-top:16px}
+.interpret h3{font-size:18px;margin:24px 0 5px;color:var(--teal)}
+.interpret p,.resultShare p{line-height:1.9;margin:4px 0;color:#3b5247}
+.interpret .littleStep{margin-top:24px}
+.interpret .littleStep .textlink{margin-top:10px;padding-left:0}
+.nextAction h2,.resultShare h2{margin:0;font-size:22px}
+.planOptions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.planOptions label{font-size:14px;font-weight:600;min-width:0}
+.planOptions select{display:block;width:100%;border-radius:12px;border:1px solid #d5e0d0;padding:12px 8px;margin-top:6px;color:var(--ink);background:#f8faf6;font-size:16px}
+.nextAction .locationbar{display:flex;flex-wrap:wrap;margin:4px;padding:12px;gap:15px}
+.nextAction .locationbar .field{flex:1 0 42%}
+.nextAction .vert,.nextAction .locicon{display:none}
+.resultShare{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:26px}
+.resultShare .printCard{margin:0;width:100%;padding:12px}
+.resultShare .printCard span{font-size:11px}
+.resultShare .printCard p{font-size:14px}
+.resultShare .bookBtns{margin-top:16px}
+@media(max-width:560px){
+.assessment .bookChoice{font-size:16px;padding:12px;gap:10px}
+.assessment .quiz-header{margin-bottom:8px}
+.testLabel .tileArt{flex-basis:40px}
+.testLabel{font-size:16px}
+.resultShare{display:flex;flex-direction:column;gap:20px}
+.planOptions{grid-template-columns:1fr}
+.nextAction .locationbar .field{flex-basis:100%}
+.assessment .bookMeter{margin:14px 0 20px}
+}

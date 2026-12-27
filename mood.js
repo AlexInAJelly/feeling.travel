@@ -101,7 +101,7 @@ function pausePage(){
  const micro=facing()==='micro', undecided=facing()==='either'
  const type=micro?'micro':answers.rest&&answers.rest!=='any'?answers.rest:
  ['flat','bright'].includes(answers.mood)?'play':'sense'
- const ideas=journey?[['把這一刻留給自己',chapters[journey.id].task],...smallIdeas[type]]:smallIdeas[type]
+ const ideas=journey?[['把這一刻留給自己',personalTask()],...smallIdeas[type]]:smallIdeas[type]
  const [title,body]=ideas[ideaIndex%ideas.length]
  const mins=micro?(gentle()?4:10):gentle()?2:5
  return `<section class="quiz-shell care"><div class="quiz-header"><button class="textlink" data-action="revise">改一下回答</button><button class="textlink" data-action="backHome">回首頁</button></div>
@@ -152,6 +152,6 @@ function moodReason(p,a){
  return `<div class="careWhy"><strong>${reflection()}</strong><p>${why}${journey&&!gentle()?'':task}</p>${storyReason(p)}</div>`
 }
 function moodActions(){
- if(journey)return `<div class="careSwitch">${characterLink()}<button class="textlink" data-bookact="back">修改故事選擇</button><button class="textlink" data-bookact="homeTask">留在原地</button></div>`
+ if(journey)return `<div class="careSwitch">${characterLink()}<button class="textlink" data-bookact="back">修改測驗回答</button><button class="textlink" data-bookact="homeTask">留在原地</button></div>`
  return answers.energy?`<div class="careSwitch">${characterLink()}<button class="textlink" data-action="revise">調整心情回答</button><button class="textlink" data-action="inside">想留在原地</button></div>`:''
 }

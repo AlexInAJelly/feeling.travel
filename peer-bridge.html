@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>雙人連線</title></head><body>
+
+<script>
+'use strict'
+// The parent uses an opaque, script-only sandbox. No access to the diary or DOM of the site.
+let peer,link
+const post=(type,value)=>parent.postMessage({type,value},'*')
+function fail(){post('failed')}
+function attach(c){
+ if(link){c.close();return}
+ link=c
+ c.on('open',()=>post('ready'))
+ c.on('data',d=>{if(typeof d==='string'&&/^[0-5][0-3]$/.test(d)) post('answer',d)})
+ c.on('error',fail)
+ c.on('close',fail)
+}
+addEventListener('message',e=>{
+ if(e.source!==parent)return
+ const d=e.data||{}
+ if(d.type==='answer'&&link?.open){link.send(d.value);return}
+ if(peer||!['host','guest'].includes(d.type)||!/^ft2-[0-9a-f]{16}$/.test(d.value))return
+ try{
+  const host=d.type==='host'
+  peer=host?new Peer(d.value):new Peer()
+  peer.on('open',()=>host?post('waiting'):attach(peer.connect(d.value,{reliable:true,serialization:'json'})))
+  if(host)peer.on('connection',attach)
+  peer.on('error',fail)
+ }catch{fail()}
+})
+if(parent!==window){
+ const script=document.createElement('script')
+ script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+ script.onload=()=>post(typeof Peer==='function'?'boot':'failed')
+ script.onerror=fail
+ document.head.append(script)
+}
+</script></body></html>

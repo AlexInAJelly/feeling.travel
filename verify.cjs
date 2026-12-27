@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');const mock={innerHTML:'',textContent:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){}};const context={console,process,URL,TextEncoder,TextDecoder,DataView,Uint8Array,ArrayBuffer,Blob,Response,DecompressionStream,localStorage:{getItem(){return null},setItem(){}},document:{querySelector:()=>mock,querySelectorAll:()=>[],addEventListener(){}},window:{scrollTo(){}},setTimeout,clearTimeout,navigator:{},assert};
-let c=vm.createContext(context);vm.runInContext(fs.readFileSync('data.js','utf8')+'\n'+fs.readFileSync('preferences.js','utf8')+'\n'+['credits','photos','local','trip','mood','story','app'].map(f=>fs.readFileSync(''+f+'.js','utf8')).join('\n')+`
+let c=vm.createContext(context);vm.runInContext(fs.readFileSync('data.js','utf8')+'\n'+fs.readFileSync('preferences.js','utf8')+'\n'+['credits','photos','local','trip','mood','story','together','life','app'].map(f=>fs.readFileSync(''+f+'.js','utf8')).join('\n')+`
 assert.equal(basePlaces.length,124);assert.equal(new Set(basePlaces.map(p=>p.city)).size,22);
 Date.now=()=>Date.UTC(2026,11,19,6);for(const p of basePlaces){resultPlace=p;const links=compareTrip(p);if(visitPlan(p))assert(result().includes(links));assert.equal(links.split('google.com/search?q=').length,6);assert(decodeURIComponent(links).includes('site:liontravel.com '+p.name+' 一日遊'));}
 assert(home().includes('30 秒心情測驗')); for(const city of cities){userCity=city[0];assert(rank().length>0);assert(rank()[0].city===userCity || !isIsland(userCity));}
@@ -84,6 +84,11 @@ for(let book=0;book<4;book++){
   journey={id:book,picks:Array.from({length:6},(_,i)=>(code>>(2*i))&3)}
   const a=storyAnswers()
   assert(companions[a.role]&&landscape[a.land])
+  answers=a
+  const analysis=insights()
+  assert(!/undefined|NaN/.test(analysis))
+  assert(analysis.includes(chapters[book].causes[journey.picks[1]]))
+  assert(analysis.includes(chapters[book].needs[journey.picks[3]]))
   foundRoles.add(a.role)
  }
  bookClick({book:String(book)})
@@ -94,9 +99,19 @@ for(let book=0;book<4;book++){
  }
  assert.equal(page,'character')
  assert(characterPage().includes('分享角色卡'))
- bookClick({bookact:'plan'})
+ const originalQuery=document.querySelector
+ document.querySelector=selector=>selector==='#feelLand'?{value:'0'}:selector==='#feelTime'?{value:'新北市'}:originalQuery(selector)
+ readPlanOptions()
+ assert.equal(answers.time,'120')
+ assert.equal(answers.land,0)
+ document.querySelector=selector=>selector==='#feelLand'?{value:'2'}:selector==='#feelTime'?{value:'60'}:originalQuery(selector)
+ readPlanOptions()
+ assert.equal(limitMinutes(),60)
+ assert.equal(answers.land,2)
+ document.querySelector=selector=>selector==='#feelLand'?{value:'0'}:selector==='#feelTime'?{value:'120'}:originalQuery(selector)
+ bookClick({bookact:'plan'});document.querySelector=originalQuery
  assert.equal(page,'result')
- assert(result().includes('看今日角色'))
+ assert(result().includes('回看心情分析'))
  assert(visitPlan(resultPlace).back-visitPlan(resultPlace).now<=120)
  bookClick({bookact:'card'});bookClick({bookact:'back'})
  assert.equal(journey.picks.length,5)
@@ -108,7 +123,57 @@ for(let book=0;book<4;book++){
  nav('home');assert(!journey)
 }
 assert.equal(foundRoles.size,4)
-console.log('P1 16384 answer combinations, 4 stories, 4 characters, trip, revision and feedback passed')
+console.log('P1 16384 answer combinations, 4 themed check-ins, 4 characters, trip, revision and feedback passed')
+nav('life');assert(lifePage().includes('生活手帳'))
+nav('duet');startDuo('local')
+for(let i=0;i<6;i++)respondDuo(i%4)
+assert.equal(duo.phase,'pass')
+lifeAction('pass')
+for(let i=0;i<6;i++)respondDuo(i===3?0:i%4)
+assert.equal(duo.phase,'done')
+assert(duetResult().includes('5 / 6'))
+assert.equal(duoSummary(duo.a,duo.b).minutes,0)
+for(let a=0;a<4;a++)for(let b=0;b<4;b++){
+ const x=Array(6).fill(a),y=Array(6).fill(b)
+ assert(JSON.stringify(duoSummary(x,y))===JSON.stringify(duoSummary(y,x)))
+}
+endDuo()
+duo={phase:'live',mode:'host',a:[],b:[]}
+let out=[]
+bridge={contentWindow:{postMessage(m){out.push(m.value)}},remove(){}}
+syncAnswer('13');syncAnswer('91');assert(!duo.b.length)
+for(let i=0;i<6;i++){
+ let packet=String(i)+'1'
+ if(i%2)syncAnswer(packet)
+ respondDuo(1)
+ if(!(i%2)){respondDuo(2);syncAnswer(packet)}
+ syncAnswer(packet)
+}
+assert.equal(out.length,6);assert.equal(duo.phase,'done')
+assert.equal(duoSummary(duo.a,duo.b).count,6)
+nav('quest');assert(!duo)
+for(const group of ['在家','雙人','出走']){
+ lifeAction('draw',group)
+ assert.equal(quests[notebook.quest.id][0],group)
+ lifeAction('complete');assert(notebook.quest.done)
+}
+assert.equal(notebook.xp[0],1)
+lifeAction('pal','2');lifeAction('questNote')
+assert.equal(page,'journal')
+const oldQuery=document.querySelector
+const noteFields={'#noteTitle':'今天','#noteDay':localDay(),'#noteMood':'開心','#noteText':'<img src=x>'}
+document.querySelector=k=>noteFields[k]?{value:noteFields[k]}:oldQuery(k)
+writeNote()
+assert.equal(notebook.xp[2],1);assert.equal(notebook.notes.length,1)
+assert(journalPage().includes('&lt;img src=x&gt;'))
+lifeAction('edit',notebook.notes[0].id);noteFields['#noteTitle']='改好了';writeNote()
+assert.equal(notebook.notes.length,1);assert.equal(notebook.notes[0].topic,'改好了')
+document.querySelector=oldQuery
+nav('vista');assert.equal(sceneList.length,119);assert.equal(new Set(sceneList).size,119)
+changeScene(-1);assert.equal(sceneIndex,118)
+for(const key of Object.keys(categories)){sceneCat=key;sceneShuffle();assert(sceneList.length&&sceneList.every(p=>p.cat===key))}
+nav('home')
+console.log('P2 validated local pairing, simulated message ordering, missions, daily reward caps, journal and 119 scenes.')
 let obj={Attractions:[{AttractionID:'test',AttractionName:'測試景點',PositionLat:25.05,PositionLon:121.51,PostalAddress:'臺北市中正區',Description:'博物館'}]};
 (async()=>{await importData(new TextEncoder().encode(JSON.stringify(obj)).buffer,'places');assert(placeList.some(p=>p.id==='gov-test'));console.log('Verified homepage, quiz/result, 22 cities, category rankings, map links, explore, providers, favorites, source page, government import.')})().catch(e=>{console.error(e);process.exitCode=1});
 `,c);

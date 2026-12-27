@@ -1,0 +1,73 @@
+.dayLinks,.lifeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 26px}
+.dayLinks button{border-radius:14px;background:#e9efdf;color:#21573e;font-weight:700;padding:14px 8px}
+.dayLinks button:after{content:' ↗';font-weight:400}
+.dayLinks button:first-child{background:#f7e7de;color:#774329}
+.lifePage{max-width:950px;margin:auto}
+.lifePage h1,.questionBox h1,.pairScore h1,.panorama h1{font-size:clamp(25px,4vw,38px);line-height:1.3;margin:12px 0 22px;letter-spacing:-.03em}
+.lifePage h2,.questionBox h2,.pairRow h2{font-size:23px;line-height:1.4;margin:14px 0 6px}
+.lifePage p,.questionBox p{line-height:1.75;margin:9px 0 18px}
+.lifePage .sub{font-size:14px;margin:18px 0}
+.palPane,.pairScore,.lifeGrid button{display:flex;align-items:center;gap:clamp(16px,3vw,35px)}
+.palPane,.lifeGrid button,.pairRow{border:1px solid var(--line);box-shadow:var(--shadow);background:white;border-radius:22px;padding:22px;text-align:left}
+.palPane{background:linear-gradient(120deg,#fff9e9,#eaf2e6);padding:clamp(16px,3vw,34px)}
+.portrait{width:clamp(148px,24vw,232px);position:relative;flex-shrink:0}
+.portrait .tileArt{border-radius:50%;box-shadow:0 0 0 6px #ffffffba}
+.lv1 .tileArt{box-shadow:0 0 0 6px #b5cd88}
+.lv2 .tileArt{box-shadow:0 0 0 6px #ebac9d,0 0 0 9px #fff}
+.lv3 .tileArt{box-shadow:0 0 0 6px #e6bd5a,0 0 0 10px #fff}
+.portrait b{position:absolute;bottom:0;right:6%;font-size:26px;background:#fff;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+.palPane progress{display:block;accent-color:#4a8050;height:13px;width:100%;margin:0 0 6px}
+.palPane small,.lifeGrid small,.questionBox small{color:#506353;line-height:1.6}
+.palChoice{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+.palChoice button{font-size:14px;background:white;padding:8px 11px;border-radius:12px}
+.palChoice [aria-pressed=true]{background:var(--teal);color:white}
+.lifeGrid{grid-template-columns:1fr 1fr;gap:16px}
+.lifeGrid button{gap:18px}
+.lifeGrid .tileArt{width:26%;border-radius:20px;flex-shrink:0}
+.lifeGrid strong,.lifeGrid small{display:block}
+.lifeGrid strong{font-size:19px;margin-bottom:5px}
+.lifeGrid small{font-size:15px}
+.pairScore{margin-bottom:24px}
+.pairScore .tileArt{width:30%;flex-shrink:0;border-radius:50%}
+.pairScore h1{margin:5px 0}
+.pairScore p{margin:0}
+.pairRow{margin-top:15px;box-shadow:none;overflow-wrap:anywhere}
+.pairRow p{margin:6px 0 0;color:#405b4c}
+.lifeLabel{display:block;margin:18px 0;font-weight:600}
+.lifeLabel input,.lifeLabel select,.lifeLabel textarea{display:block;width:100%;min-width:0;max-width:100%;padding:13px;margin:6px 0;font:inherit;font-weight:400;color:var(--ink);background:#f8faf5;border-radius:12px;border:1px solid #d7dfce}
+.noteBody{white-space:pre-wrap}
+.taskPanel{text-align:center}
+.taskPanel .tileArt{max-width:188px;border-radius:50%;margin:0 auto 26px}
+.groups{margin:18px 0 8px}
+.groups .btn{font-size:14px;padding:10px}
+.panorama{position:relative;height:calc(100svh - 134px);min-height:470px;isolation:isolate;background:#213e35;overflow:hidden;border-radius:24px;color:white;touch-action:pan-y}
+.panorama .photo{position:absolute;inset:0;height:100%;width:100%;z-index:-2}
+.panorama:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0003,transparent 30%,#0c1e180a 42%,#0b211cde);z-index:-1}
+.skyTools,.skyBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.skyTools{justify-content:space-between;padding:22px}
+.skyTools button,.skyTools select,.skyBar button,.skyBar a{border-radius:25px;background:#122e29c7;color:white;border:1px solid #ffffff6b;padding:10px 16px;font-size:15px;font-weight:600;backdrop-filter:blur(10px)}
+.skyBar button:nth-child(3){background:white;color:var(--teal)}
+.skyWords{position:absolute;bottom:0;padding:clamp(18px,4vw,50px);width:100%}
+.skyWords small{font-size:15px;letter-spacing:.06em}
+.skyWords h1{font-size:clamp(30px,5vw,60px);color:white;margin:8px 0}
+.skyWords p{margin:6px 0 22px;line-height:1.65}
+body:has(.panorama) footer{display:none}
+@media(min-width:651px) and (max-width:1100px){.navwrap nav{gap:0}.navwrap .nav{padding:0 6px}.navwrap .data-link,.navwrap .desktop{display:none}.navwrap{gap:5px;padding:0 12px}}
+@media(max-width:650px){
+.navwrap nav .nav{font-size:clamp(12px,3.35vw,14px);padding:0;white-space:nowrap}
+.dayLinks{grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.dayLinks button{padding:11px 4px;font-size:14px}
+.lifeGrid{grid-template-columns:1fr;gap:10px}
+.lifeGrid button{padding:14px}.lifeGrid .tileArt{width:75px}
+.palPane{flex-direction:column;text-align:center;padding:22px 14px}
+.palChoice{justify-content:center}.palChoice button{font-size:13px}
+.pairScore{align-items:start;gap:12px}.pairScore p{font-size:14px}
+.panorama{height:calc(100svh - 128px);margin:-8px;border-radius:18px}
+.skyTools{padding:14px}
+.skyTools button,.skyTools select,.skyBar button,.skyBar a{padding:10px 12px;font-size:14px}
+.skyWords p{font-size:15px}.skyWords h1{letter-spacing:-.03em}
+}
+.questionBox .adjust .locationbar{display:flex;flex-wrap:wrap;gap:10px;margin:8px;padding:12px}
+.questionBox .adjust .field{flex:1 0 42%;min-width:108px}
+.questionBox .adjust .vert,.questionBox .adjust .locicon{display:none}
+@media(max-width:540px){.questionBox .adjust .field{flex-basis:100%}}
