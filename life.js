@@ -20,14 +20,21 @@ const quests=[
 const leaves=['初遇','熟悉','相伴','知心'], milestones=[0,3,8,16]
 const diaryMoods=['平靜','開心','期待','低落','煩躁','疲憊','說不上來']
 const lifeKey='feeling.travel.life.v2'
-let notebook=read(lifeKey,null)||{pal:0,xp:[0,0,0,0],notes:[],awards:{},quest:null}
+// This script loads before app.js. Do not rely on its globals during startup.
+function loadNotebook(){
+ try{
+  const n=JSON.parse(localStorage.getItem(lifeKey))
+  return n&&Array.isArray(n.notes)&&Array.isArray(n.xp)&&n.awards&&companions[n.pal]?n:null
+ }catch{return null}
+}
+let notebook=loadNotebook()||{pal:0,xp:[0,0,0,0],notes:[],awards:{},quest:null}
 let noteDraft=null,sceneList=[],sceneIndex=0,sceneTimer,autoScene=false,sceneCat='all',touchFrom=null
 function localDay(){
  const date=new Date(Date.now()+28800000)
  return date.toISOString().slice(0,10)
 }
 function storeLife(edit){
- const n=read(lifeKey,null)||JSON.parse(JSON.stringify(notebook))
+ const n=loadNotebook()||JSON.parse(JSON.stringify(notebook))
  edit(n)
  try{localStorage.setItem(lifeKey,JSON.stringify(n));notebook=n;return true}
  catch{notify('無法儲存，請確認瀏覽器允許本機儲存且有足夠空間。');return false}
@@ -195,7 +202,7 @@ function lifeTransition(p){
  if(page==='duet'&&p!=='duet'){endDuo();if(roomFromLink())history.replaceState(null,'',location.pathname+location.search)}
  if(page==='vista'){clearTimeout(sceneTimer);autoScene=false}
  if(p==='vista')sceneShuffle()
- if(['life','journal','quest'].includes(p))notebook=read(lifeKey,null)||notebook
+ if(['life','journal','quest'].includes(p))notebook=loadNotebook()||notebook
  if(p!=='journal')noteDraft=null
 }
 if(window.addEventListener)window.addEventListener('hashchange',()=>{if(roomFromLink()){endDuo();nav('duet')}})

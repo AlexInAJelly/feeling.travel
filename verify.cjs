@@ -1,5 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');const mock={innerHTML:'',textContent:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){}};const context={console,process,URL,TextEncoder,TextDecoder,DataView,Uint8Array,ArrayBuffer,Blob,Response,DecompressionStream,localStorage:{getItem(){return null},setItem(){}},document:{querySelector:()=>mock,querySelectorAll:()=>[],addEventListener(){}},window:{scrollTo(){}},setTimeout,clearTimeout,navigator:{},assert};
-let c=vm.createContext(context);vm.runInContext(fs.readFileSync('data.js','utf8')+'\n'+fs.readFileSync('preferences.js','utf8')+'\n'+['credits','photos','local','trip','mood','story','together','life','app'].map(f=>fs.readFileSync(''+f+'.js','utf8')).join('\n')+`
+let c=vm.createContext(context)
+const scriptFiles=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)].map(m=>m[1])
+assert(scriptFiles.includes('app.js')&&scriptFiles.includes('life.js'))
+for(const file of scriptFiles)vm.runInContext(fs.readFileSync(file,'utf8'),c,{filename:file})
+vm.runInContext(cases(),c)
+function cases(){return `
 assert.equal(basePlaces.length,124);assert.equal(new Set(basePlaces.map(p=>p.city)).size,22);
 Date.now=()=>Date.UTC(2026,11,19,6);for(const p of basePlaces){resultPlace=p;const links=compareTrip(p);if(visitPlan(p))assert(result().includes(links));assert.equal(links.split('google.com/search?q=').length,6);assert(decodeURIComponent(links).includes('site:liontravel.com '+p.name+' 一日遊'));}
 assert(home().includes('30 秒心情測驗')); for(const city of cities){userCity=city[0];assert(rank().length>0);assert(rank()[0].city===userCity || !isIsland(userCity));}
@@ -176,4 +181,5 @@ nav('home')
 console.log('P2 validated local pairing, simulated message ordering, missions, daily reward caps, journal and 119 scenes.')
 let obj={Attractions:[{AttractionID:'test',AttractionName:'測試景點',PositionLat:25.05,PositionLon:121.51,PostalAddress:'臺北市中正區',Description:'博物館'}]};
 (async()=>{await importData(new TextEncoder().encode(JSON.stringify(obj)).buffer,'places');assert(placeList.some(p=>p.id==='gov-test'));console.log('Verified homepage, quiz/result, 22 cities, category rankings, map links, explore, providers, favorites, source page, government import.')})().catch(e=>{console.error(e);process.exitCode=1});
-`,c);
+`}
+require('./check-nav.cjs')
