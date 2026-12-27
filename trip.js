@@ -172,7 +172,7 @@ function emptyPage(){
  if(walk)return `${moodActions()}<div class="pagetitle"><div class="eyebrow">附近還有一個選擇</div><h1>改用步行，去${E(walk.p.name)}？</h1><p>大眾運輸沒有符合條件的行程。從${E(pointLabel())}步行約 ${walk.plan.t} 分鐘，預計 ${fmtClock(walk.plan.back)} 回來。</p></div>
  <article class="resulthero nowcard">${realPhoto(walk.p,false,'',true)}<div class="result-details"><div class="tags"><span class="tag">步行備案</span><span class="tag light">每人預留 $${walk.plan.price}</span></div><h2>${E(walk.p.name)}</h2><p class="reason">${E(walk.p.desc)}</p><button class="btn primary" data-action="walkInstead">改用步行，查看行程</button>${link(pmap(walk.p),'查看營業狀態與評價')}<p class="help">時間與費用為估算，請先確認實際步行路線。</p></div></article>${cityField()}`
 
- return `${moodActions()}<div class="pagetitle"><h1>現在沒有符合條件的行程</h1><p>依目前條件，找不到能在 30 分鐘內出發、今天回到起點的方案。${answers.energy?"不必勉強跑遠，可以改選留在原地的小事。":"可以改用精確定位，或先看看附近有什麼。"}</p></div>
- ${answers.energy?`<div class="careTask"><strong>先給自己兩分鐘</strong><p>${smallIdeas[['flat','bright'].includes(answers.mood)?'play':'sense'][0][1]}</p><button class="textlink" data-action="inside">挑一件別的小事</button></div>`:''}
+ return `${moodActions()}<div class="pagetitle"><h1>現在沒有符合條件的地方，換個方式吧。</h1><p>依目前條件，找不到能在 30 分鐘內出發、今天回到起點的方案。${answers.energy?"不必勉強跑遠，可以改選留在原地的小事。":"想換換心情，也可以先在家看一會兒風景。"}</p></div>
+ ${answers.energy?`<div class="careTask"><strong>先給自己兩分鐘</strong><p>${smallIdeas[['flat','bright'].includes(answers.mood)?'play':'sense'][0][1]}</p><button class="textlink" data-action="inside">挑一件別的小事</button></div>`:`<div class="careTask"><strong>先給自己幾分鐘</strong><div class="bookBtns"><button class="btn primary" data-nav="vista">看一會兒風景</button><button class="btn secondary" data-action="indoors">抽個在家任務</button></div></div>`}
  <div class="buttonrow" style="margin:16px 0">${link(gmaps((gps?gps.join(','):point()?.[0]||userCity)+' 附近 營業中 美食'),'查附近營業中的店','btn primary')}<button class="btn secondary" data-nav="explore">隨意探索</button></div>${cityField()}`
 }

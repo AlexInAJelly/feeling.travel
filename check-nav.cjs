@@ -1,10 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const scripts=[...fs.readFileSync('index.html','utf8').matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)].map(m=>m[1])
 async function check(saved,broken=false){
+ const hasPreviousNote=!!saved['feeling.travel.life.v2']
  const nodes=new Map(),listeners={},errors=[]
  const document={addEventListener(type,fn){(listeners[type]??=[]).push(fn)},querySelectorAll(){return []},querySelector(selector){
   if(selector.startsWith('#')&&!['#app','#saveCount','#toast'].includes(selector)&&!nodes.get('#app')?.innerHTML.includes('id="'+selector.slice(1)+'"'))return null
-  if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',textContent:'',classList:{toggle(){},remove(){},add(){}},addEventListener(){},focus(){}})
+  if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',textContent:'',classList:{toggle(){},remove(){},add(){}},addEventListener(){},focus(){},setAttribute(){},scrollIntoView(){}})
   return nodes.get(selector)
  }}
  const ctx=vm.createContext({document,console,window:{scrollTo(){},addEventListener(){}},navigator:{},location:{hash:''},localStorage:{getItem(k){if(broken)throw Error('unavailable');return saved[k]??null},setItem(k,v){saved[k]=v}},URL,setTimeout(){},clearTimeout(){}})
@@ -19,6 +20,20 @@ async function check(saved,broken=false){
    assert(nodes.get('#app').innerHTML.length>100)
   }catch(e){errors.push(JSON.stringify(dataset)+' '+e.message)}
  }
+ const start=nodes.get('#app').innerHTML
+ for(const id of ['duet','quest','journal','vista'])assert(start.includes('data-nav="'+id+'"'))
+ for(const action of ['quiz','direct','originEdit','tinyWalk'])assert(start.includes('data-action="'+action+'"'))
+ await click({action:'originEdit'},'home')
+ assert(read('setupOpen'))
+ await click({time:'120'},'home')
+ assert(read('setupOpen && prefs.total==="120"'))
+ await click({action:'finishSetup'},'home')
+ assert(!read('setupOpen'))
+ await click({action:'tinyWalk'},'shortwalk')
+ await click({action:'newIdea'},'shortwalk')
+ await click({action:'indoors'},'quest')
+ if(!broken)assert(read("quests[notebook.quest.id][0]==='在家'"))
+ await click({nav:'home'},'home')
  for(const name of ['duet','quest','journal','vista','life']){
   await click({nav:name},name)
   await click({nav:'home'},'home')
@@ -30,7 +45,7 @@ async function check(saved,broken=false){
  await click({nav:'life'},'life')
  await click({nav:'home'},'home')
  if(errors.length)throw Error(errors.join('\n'))
- if(saved['feeling.travel.life.v2'])assert.equal(read('notebook.notes[0].topic'),'原本的日記')
+ if(hasPreviousNote)assert.equal(read('notebook.notes[0].topic'),'原本的日記')
 }
 ;(async()=>{
  await check({})
