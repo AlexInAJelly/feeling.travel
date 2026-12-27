@@ -1,0 +1,31 @@
+.care{max-width:760px;margin:10px auto 36px}
+.careBox{padding:0;overflow:hidden;border-radius:26px}
+.care .quiz-header,.careFoot,.careSwitch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#516a5c;font-size:14px}
+.care .textlink,.careSwitch button{padding:10px 0;min-height:42px}
+.skyline{overflow:hidden;height:clamp(96px,14vw,144px);position:relative}
+.vista{position:absolute;width:100%;bottom:-8%;left:0;display:block;--sky:#f7ead1;--sun:#efac59}
+.vista.blue,.vista.busy{--sky:#d6e3ef;--sun:#fcf4d7}
+.vista.flat,.vista.unsure{--sky:#e4efe8;--sun:#f7cf78}
+@media(min-width:540px){.vista{bottom:-42%}}
+.careBody{padding:24px clamp(18px,4vw,42px) 15px}
+.care .progress{margin:0 0 18px;height:5px}
+.care .quiz-title{font-size:clamp(23px,4vw,32px);letter-spacing:-.03em;outline:none}
+.care .options{margin:20px 0 10px}
+.care .option{min-height:86px;padding:12px;transition:background .18s;line-height:1.5}
+.care .option small{font-size:14px;color:#54665c;margin:1px 0}
+.care .option:last-child:nth-child(odd){grid-column:1/-1}
+.mIcon{display:grid;place-items:center;width:46px;height:46px;flex-shrink:0;background:#ecf4e6;border-radius:50%;font-size:24px}
+.mIcon.bright,.mIcon.full,.mIcon.play,.mIcon.social{background:#fff0cd}
+.mIcon.busy,.mIcon.empty,.mIcon.home{background:#ede7f7}
+.mIcon.blue,.mIcon.solo,.mIcon.sense{background:#e3eff8}
+.mIcon.pair,.mIcon.company{background:#f8e5de}
+.care .adjust{margin:16px 0 0}
+.care .buttonrow{margin:20px 0 8px}
+.careIntro,.careTask,.careWhy{font-size:16px;line-height:1.75;margin:14px 0}
+.careTask,.careWhy{background:#f0f5ea;border-radius:16px;padding:16px 18px;color:#254c37}
+.careTask{font-size:18px}
+.careWhy{margin:0;font-size:15px}
+.careWhy p{margin-top:4px}
+.careSwitch{justify-content:flex-start;gap:20px;margin-bottom:12px}
+.care :focus-visible{outline:3px solid #427952;outline-offset:2px}
+@media(max-width:620px){.care .options{grid-template-columns:1fr;gap:8px;margin-top:14px}.care .option{min-height:66px;padding:8px 12px}.care .quiz-header{margin:0}.careBody{padding-top:16px}.careFoot{font-size:13px}.care .buttonrow .btn{flex:1;padding:12px 6px;font-size:15px}.care .progress{margin-bottom:12px}.mIcon{width:40px;height:40px;font-size:21px}}

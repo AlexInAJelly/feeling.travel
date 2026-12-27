@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');const mock={innerHTML:'',textContent:'',classList:{toggle(){},add(){},remove(){}},addEventListener(){}};const context={console,process,URL,TextEncoder,TextDecoder,DataView,Uint8Array,ArrayBuffer,Blob,Response,DecompressionStream,localStorage:{getItem(){return null},setItem(){}},document:{querySelector:()=>mock,querySelectorAll:()=>[],addEventListener(){}},window:{scrollTo(){}},setTimeout,clearTimeout,navigator:{},assert};
-let c=vm.createContext(context);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+'\n'+fs.readFileSync('dist/preferences.js','utf8')+'\n'+['credits','photos','local','trip','app'].map(f=>fs.readFileSync('dist/'+f+'.js','utf8')).join('\n')+`
+let c=vm.createContext(context);vm.runInContext(fs.readFileSync('dist/data.js','utf8')+'\n'+fs.readFileSync('dist/preferences.js','utf8')+'\n'+['credits','photos','local','trip','mood','app'].map(f=>fs.readFileSync('dist/'+f+'.js','utf8')).join('\n')+`
 assert.equal(basePlaces.length,124);assert.equal(new Set(basePlaces.map(p=>p.city)).size,22);
 Date.now=()=>Date.UTC(2026,11,19,6);for(const p of basePlaces){resultPlace=p;const links=compareTrip(p);if(visitPlan(p))assert(result().includes(links));assert.equal(links.split('google.com/search?q=').length,6);assert(decodeURIComponent(links).includes('site:liontravel.com '+p.name+' 一日遊'));}
 assert(home().includes('30 秒心情測驗')); for(const city of cities){userCity=city[0];assert(rank().length>0);assert(rank()[0].city===userCity || !isIsland(userCity));}
@@ -36,6 +36,47 @@ assert(!visitPlan(basePlaces[7]));assert(!visitPlan(basePlaces[16],1320))
 assert(mealStatus({hours:'星期六: 11:00 – 14:00星期日: 休息'},735)===1)
 assert(mealStatus({hours:'星期六: 11:00 – 14:00星期日: 休息'},930)===-1)
 
+origin='';gps=null;userCity='臺北市';prefs={total:'240'}
+function simulate(...choices){
+ step=0;answers={};nav('quiz')
+ for(const choice of choices){
+  assert.equal(page,'quiz')
+  assert(quizPage().includes('data-answer="'+choice+'"'))
+  pick(choice)
+ }
+}
+for(const intent of ['home','micro','either']){
+ simulate('blue','empty',intent,...(intent==='home'?['sense']:[]))
+ assert.equal(page,'pause')
+ assert(!pausePage().includes('id="city"'))
+ const before=pausePage();ideaIndex++;assert.notEqual(before,pausePage())
+ revisit();assert.equal(step,intent==='home'?3:2)
+}
+simulate('flat','steady','out','social','120')
+assert.equal(page,'result');assert(result().includes('careWhy'))
+revisit();step--;step--;pick('home');pick('company')
+assert.equal(page,'pause');assert(!answers.company&&!answers.time);assert.equal(prefs.total,'240')
+let samples=0
+for(const energy of ['empty','low','steady','full']){
+ for(const company of ['solo','around','pair','social']){
+  simulate('busy',energy,'out',company,'120')
+  for(const p of rank()){
+   let a=visitPlan(p);samples++
+   if(company==='solo')assert(!traits(p).bustle)
+   if(gentle()){
+    assert(!traits(p).climb&&!a.meal)
+    assert(a.t<=(energy==='empty'?15:20))
+    assert(a.back-a.now<=(energy==='empty'?60:90))
+   }
+  }
+ }
+}
+assert(samples>0)
+Date.now=()=>Date.UTC(2026,11,19,15,59)
+simulate('unsure','low','out','pair','60')
+assert.equal(page,'empty');assert(emptyPage().includes('data-action="inside"'))
+nav('home');assert(!answers.energy&&prefs.total==='240')
+console.log('P0 branch and limit checks passed',samples)
 let obj={Attractions:[{AttractionID:'test',AttractionName:'測試景點',PositionLat:25.05,PositionLon:121.51,PostalAddress:'臺北市中正區',Description:'博物館'}]};
 (async()=>{await importData(new TextEncoder().encode(JSON.stringify(obj)).buffer,'places');assert(placeList.some(p=>p.id==='gov-test'));console.log('Verified homepage, quiz/result, 22 cities, category rankings, map links, explore, providers, favorites, source page, government import.')})().catch(e=>{console.error(e);process.exitCode=1});
 `,c);
