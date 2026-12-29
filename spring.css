@@ -191,3 +191,8 @@ footer{background:#f6f4e9;color:#4b6658}
 }
 @media(max-width:365px){.shortcut small{display:none}.shortcut{min-height:66px;gap:6px}.springHead h2{font-size:20px}.navwrap .navright .iconbtn{padding:2px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.rideInfo{font-size:14px;line-height:1.7;color:#486456;background:#f2f6ed;border-radius:12px;padding:10px 14px;margin:12px 0 18px}
+.rideLinks{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:7px}
+.timeline .rideLink{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;border-radius:12px;border:1px solid #bad5c6;background:#f5fbf6;color:#11583f;font-weight:700;font-size:14px;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
+.timeline .rideLink:hover,.timeline .rideLink:focus-visible{background:#145740;color:white}

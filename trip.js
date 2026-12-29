@@ -114,13 +114,106 @@ function quick(){
  return `<div class="quick"><button data-action="originEdit" class="textlink" id="fromHint">${E(pointLabel())} · ${modes[transport]}</button><button class="textlink" data-action="gps">使用定位</button></div>
  <div class="quicktime" aria-label="從現在到回來">${[['','不限時間'],['60','1 小時'],['120','2 小時'],['240','4 小時'],...(prefs.total==='480'?[['480','8 小時']]:[])].map(([n,label])=>`<button data-time="${n}" aria-pressed="${(prefs.total||'')===n}">${label}</button>`).join('')}</div>`
 }
+// 交通提示以景點為索引，僅描述可選路徑，不假設使用者的起站或班次。
+const arrivalTips={
+ 西門町商圈:'可搭捷運板南線（藍線）或松山新店線（綠線）到西門站，從 6 號出口走進西門町步行區。',
+ 大稻埕碼頭:'搭捷運綠線到北門站，沿塔城街往北走，再沿民生西路往河岸走，從水門進入碼頭。',
+ 華山1914文化創意產業園區:'搭捷運板南線或中和新蘆線到忠孝新生站，從 1 號出口步行約 3 分鐘到園區。',
+ 大安森林公園:'搭捷運淡水信義線（紅線）到大安森林公園站，依公園指標出站。',
+ 松山文創園區:'搭捷運板南線到國父紀念館站，沿光復南路往北走，依園區指標轉入。',
+ 北投溫泉博物館:'搭捷運紅線到北投站，換新北投支線到新北投站，沿北投公園步行到博物館。',
+ 象山步道:'搭捷運紅線到象山站，從 2 號出口沿象山公園往靈雲宮登山口走。',
+ 國立故宮博物院:'搭捷運紅線到士林站，從 1 號出口往中正路，轉搭紅30公車到故宮博物院。',
+ 士林夜市:'搭捷運紅線到劍潭站，從 1 號出口過馬路往大東路夜市入口走。',
+ 陽明山花鐘:'可從捷運劍潭站轉紅5公車到陽明山總站，再依花鐘指標步行上坡。',
+ 淡水老街:'搭捷運紅線往淡水，在淡水站下車，沿河岸步行到老街。',
+ 九份老街:'可搭臺鐵到瑞芳站，步行到區民廣場旁的公車站，轉往九份的公車，在九份老街站下車。',
+ 鶯歌陶瓷博物館:'搭臺鐵到鶯歌站，依文化路及陶瓷博物館指標步行。',
+ 三峽老街:'從捷運永寧站轉往三峽的公車，查詢三峽老街附近下車站，再步行到民權街。',
+ 野柳地質公園:'可從臺北轉運站搭往金山、經野柳的客運，在野柳站下車後沿漁港往公園走。',
+ 碧潭風景區:'搭捷運綠線到新店站，出站後往碧潭吊橋方向步行。',
+ 十分老街:'搭臺鐵到瑞芳站，轉平溪線至十分站。若遇停駛，請先查臺鐵接駁公告。',
+ 林本源園邸:'搭捷運板南線到府中站，沿府中路往林家花園方向步行。',
+ 和平島地質公園:'可從基隆車站轉 101 公車往和平島，在和平島公園附近下車後步行。',
+ 基隆廟口夜市:'搭臺鐵到基隆站，沿港邊往仁三路奠濟宮方向走。',
+ 正濱漁港:'從基隆車站轉往和平島的市公車，在正濱漁港附近下車，步行至彩色屋對岸。',
+ 內灣老街:'可搭臺鐵到竹中站，換內灣線至內灣站，出站步行進老街。',
+ 礁溪溫泉公園:'搭客運到礁溪轉運站，出站步行到旁邊的溫泉公園。',
+ 蘭陽博物館:'可搭臺鐵到頭城站，再轉往烏石港的公車至蘭陽博物館站。',
+ 羅東林業文化園區:'搭臺鐵到羅東站，從前站沿站前北路步行到園區。',
+ 外澳沙灘:'搭臺鐵區間車到外澳站，經行人穿越道往海邊走。',
+ 宮原眼科:'搭臺鐵到臺中站，從前站沿中山路往綠川步行。',
+ 彰化扇形車庫:'搭臺鐵到彰化站，從前站往三民路走，經民生地下道旁入口前往車庫。',
+ 日月潭向山遊客中心:'從臺中搭客運到日月潭水社，轉搭有停向山遊客中心的環湖公車。',
+ 溪頭自然教育園區:'可在高鐵臺中站搭台灣好行溪頭線，到溪頭站後步行至園區入口，先確認回程末班車。',
+ 嘉義市立美術館:'搭臺鐵到嘉義站，從前站沿中山路往廣寧街走。',
+ 故宮南院:'可搭高鐵到嘉義站，再轉往故宮南院的公車，依園區指標步行至展館。',
+ 奮起湖老街:'可從嘉義搭往奮起湖的客運，在奮起湖站下車。先確認班次有繞駛奮起湖。',
+ 奇美博物館:'搭臺鐵區間車到保安站，再依博物館指標步行至園區。',
+ 駁二藝術特區:'可搭高雄輕軌到駁二大義站或駁二蓬萊站，依想逛的倉庫區下車。',
+ 西子灣:'搭高雄捷運橘線到哈瑪星站，再查往中山大學西子灣方向的公車。',
+ 蓮池潭:'可搭臺鐵到左營（舊城）站，步行前往蓮池潭南側。',
+ 旗津老街:'搭高雄捷運橘線到哈瑪星站，步行至鼓山輪渡站，搭渡輪到旗津，出站即是老街。',
+ 衛武營國家藝術文化中心:'搭高雄捷運橘線到衛武營站，由 6 號出口往藝術中心走。',
+ 美麗島站光之穹頂:'搭高雄捷運紅線或橘線到美麗島站，前往地下 1 樓大廳。',
+ 國立海洋生物博物館:'可搭客運到車城或恆春，再轉搭有停海生館的墾丁街車。',
+ 寧夏觀光夜市:'搭捷運紅線或綠線到中山站，沿南京西路往西走到寧夏路。',
+ 永和樂華夜市:'搭捷運中和新蘆線到頂溪站，沿永和路往南走到夜市入口。',
+ 板橋湳雅觀光夜市:'搭捷運板南線到府中站，沿南雅南路往夜市入口走。',
+ 淡水金色水岸:'搭捷運紅線到淡水站，出站往河邊走，沿水岸步道散步。',
+ 新堀江商圈:'搭高雄捷運紅線到中央公園站，出站往五福二路與玉竹街方向走。'
+}
+// 無法確定下車站的地方只列轉乘查詢起點。
+const transferHubs=[
+ ['臺鐵基隆站','中正公園'],['桃園客運大溪總站','大溪老街'],['臺鐵中壢站','石門水庫 中壢觀光夜市'],['臺鐵桃園站','虎頭山公園 桃園市立圖書館總館 桃園火車站前商圈'],
+ ['臺鐵新竹站','新竹城隍廟 南寮漁港 新竹市立動物園 新竹州廳'],['臺鐵竹東站','北埔老街 峨眉湖'],['高鐵新竹站','新瓦屋客家文化保存區 竹北光明商圈'],
+ ['臺鐵宜蘭站','宜蘭設治紀念館 東門夜市 宜蘭河濱公園'],['臺鐵羅東站','羅東觀光夜市'],['臺鐵三義站','三義木雕博物館 勝興車站'],['臺鐵竹南站','南庄老街'],['臺鐵苗栗站','明德水庫 貓裏喵親子公園'],
+ ['臺鐵臺中站','國立臺灣美術館 草悟道 審計新村 逢甲夜市 東海大學路思義教堂 一中商圈'],['臺鐵清水站','高美濕地'],['臺鐵彰化站','鹿港老街 八卦山大佛風景區 彰化大埔商圈'],['臺鐵員林站','田尾公路花園'],['臺鐵二水站','集集車站'],['埔里轉運站','埔里酒廠'],['南投客運南投站','南投戲院'],
+ ['臺鐵斗六站','斗六太平老街 古坑綠色隧道 斗六觀光夜市'],['高鐵雲林站','虎尾糖廠 北港朝天宮'],['臺鐵嘉義站','檜意森活村 嘉義公園 文化路夜市'],['高鐵嘉義站','東石漁人碼頭 板陶窯交趾剪黏工藝園區 朴子藝術公園'],
+ ['臺鐵臺南站','安平老街 神農街 臺南市美術館二館 赤崁樓 漁光島'],['臺鐵屏東站','屏東勝利星村 屏東夜市'],['東港轉運站','東港華僑市場 大鵬灣國家風景區'],['恆春轉運站','恆春古城'],
+ ['臺鐵花蓮站','七星潭 花蓮文化創意產業園區 東大門夜市 鯉魚潭風景區'],['臺鐵臺東站','臺東森林公園 鐵花村音樂聚落周邊 加路蘭遊憩區'],['臺鐵池上站','池上伯朗大道'],
+ ['馬公總站','中央老街 觀音亭親水遊憩區 山水沙灘'],['金城車站','莒光樓 翟山坑道 後浦小鎮商圈'],['山外車站','山后民俗文化村'],['南竿介壽公車總站','北海坑道 津沙聚落 馬港天后宮 牛角聚落']
+]
+const hubsByName=new Map(transferHubs.flatMap(([hub,names])=>names.split(' ').map(name=>[name,hub])))
+function transitAdvice(p){
+ const name=p.mapName||p.name, hub=hubsByName.get(name)
+ if(name==='西門町商圈'&&!gps){
+  const start=point()?.[0]
+  if(start==='臺北車站'||(!start&&userCity==='臺北市')){
+   return (start?'從臺北車站':'以臺北車站出發為例，')+'搭捷運板南線（藍線）往頂埔或亞東醫院方向，搭 1 站到西門站，從 6 號出口走進西門町步行區。'
+  }
+  if(start==='板橋車站')return '從板橋站搭捷運板南線（藍線）往南港展覽館方向，到西門站從 6 號出口走進步行區。'
+ }
+ return arrivalTips[name]||(hub?'可從'+hub+'轉乘，先查到'+name+'的公車或步行路線，出發前也看看回程班次。':'請在地圖選擇適合的班次，確認上車站、行車方向與下車後的步行路線。')
+}
+function transitReturn(p){
+ if((p.mapName||p.name)==='西門町商圈'&&!gps&&point()?.[0]==='臺北車站')
+  return '從西門站搭板南線往南港展覽館方向，搭 1 站回臺北車站。'
+ return '若已離開景點，請在地圖將起點改成「你的位置」，再確認回程班次。'
+}
+function transitLinks(p,back){
+ const destination=(p.mapName||p.name)+' '+p.city
+ const hub=hubsByName.get(p.mapName||p.name)
+ const center=!gps&&!point()
+ const url=back?direction(p,destination,getPos().join(','),'transit'):direction(p)
+ const label=(back?'回程':'去程')+'班次與轉乘 ↗'
+ const extra=!back&&hub?link(direction(p,hub+' 台灣'),'從'+hub+'查路線 ↗','rideLink'):''
+ const here=!back&&center?link('https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(destination),'從目前位置查 ↗','rideLink'):''
+ return '<div class="rideLinks">'+link(url,label,'rideLink')+here+extra+'</div>'
+}
+
 function timeline(p){
  const a=visitPlan(p);if(!a)return ''
  const {start,arr,stay,t,meal,back}=a
  const rows=[[start,'從'+pointLabel()+'出發',modes[transport]+'約 '+minutes(t)],[arr,p.name,'停留 '+minutes(stay)]]
  if(meal)rows.push([arr+stay,'附近吃點東西','預留 30 分鐘，含步行。下方店家選一間即可'])
  rows.push([back-t-5,'回程','含 5 分鐘緩衝及約 '+minutes(t)+' 交通'],[back,'預計回到起點','從現在起共 '+minutes(back-a.now)])
- return rows.map(([m,title,desc])=>`<li><span class="time">${fmtClock(m)}</span><div><strong>${E(title)}</strong><p>${E(desc)}</p></div></li>`).join('')
+ const rail=transport==='transit'
+ if(rail){
+  rows[0][2]='單程估計 '+minutes(t)+'。'+transitAdvice(p)
+  rows[rows.length-2][2]+='。'+transitReturn(p)
+ }
+ return rows.map(([m,title,desc],i)=>`<li><span class="time">${fmtClock(m)}</span><div><strong>${E(title)}</strong><p>${E(desc)}</p>${rail&&(i===0||i===rows.length-2)?transitLinks(p,i!==0):''}</div></li>`).join('')
 }
 function alternative(key){
  const old=resultPlace,a=visitPlan(old)
@@ -143,13 +236,13 @@ function result(){
  <h2>${E(p.name)}</h2>${moodReason(p,a)}<p class="reason">${E(p.desc)}</p>
  <div class="metrics">${[['今天出發',fmtClock(a.start)],['預計回到起點',fmtClock(a.back)],['每人預留',a.price?'$'+a.price:'$0']].map(([k,v])=>`<div class="metric"><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>
  <div class="routeNote">從 ${E(pointLabel())} · ${modes[transport]}約 ${a.t} 分鐘 · 直線 ${km(p).toFixed(1)} km</div>
- <div class="row-actions">${link(direction(p),'開啟 Google Maps 導航','btn primary')}<button class="btn secondary" data-save="${A(p.id)}">${favorites.includes(p.id)?'♥ 已收藏':'♡ 收藏'}</button></div>
+ <div class="row-actions">${link(direction(p),transport==='transit'?'Google Maps 查大眾運輸':'開啟 Google Maps 導航','btn primary')}<button class="btn secondary" data-save="${A(p.id)}">${favorites.includes(p.id)?'♥ 已收藏':'♡ 收藏'}</button></div>
  <div class="retry"><span>想換個地方？</span><button data-action="nearer">近一點</button><button data-action="cheaper">省一點</button><button data-action="different">換個氛圍</button></div>
  <div class="routeNote">${label} ${when} · ${link(pmap(p),'查營業狀態與評價')}</div>
  <div class="help">依距離與常態時段估算，未查即時班次、臨時公休或天候。${transport==='transit'?'請確認末班車。':''}</div>
  </div></article>
  <div class="careSwitch">${activityButton()}</div>${moodActions()}${compactFields()}
- <div class="two-col"><section class="panel"><h2>今天的小行程</h2><ul class="timeline">${timeline(p)}</ul>
+ <div class="two-col"><section class="panel"><h2>今天的小行程</h2>${transport==='transit'?`<p class="rideInfo">${!gps&&!point()?'去回程以市中心為起點與終點。':''}搭法與時間供參考。請在 Google 地圖選擇出發時間，確認班次、轉乘與末班車。</p>`:''}<ul class="timeline">${timeline(p)}</ul>
  <p class="routeNote">每人預留 NT$ ${a.price} · 來回交通 ${costs.fare}、門票 ${costs.ticket}、吃喝 ${a.price-costs.fare-costs.ticket} 元</p>
  <p class="aside-note">費用為規劃用估算，未含購物或額外消費。實際票價請查官方資訊。</p></section>
  <section class="panel"><h2>${a.meal?'順路吃點什麼':'附近還有什麼？'}</h2><p class="sub">${E(p.area)} · ${a.meal?'兩個選項，挑一間就好':'未另排用餐時間'}</p>
