@@ -62,7 +62,7 @@ function palPane(){
 }
 function lifePage(){
  return `<section class="lifePage"><div class="eyebrow">出走一下 · ${localDay()}</div><h1>生活手帳</h1>${palPane()}<p class="sub">每天完成任務、寫日記，各能為目前的夥伴收集一片葉子。換夥伴會保留各自的成長進度。</p>
- <div class="lifeGrid">${[['duet','雙人默契','用六個問題，找到今天一起做的事。',1],['quest','神秘任務',notebook.awards[localDay()+'quest']?'今天已收集葉子，再抽一件小事。':'給日常一個小小的變化。',3],['journal','心情與出走日記','留下了 '+notebook.notes.length+' 篇紀錄。',0],['vista','隨機看風景','不用出門，也能看看臺灣。',2]].map(([id,name,text,r])=>`<button data-nav="${id}">${artTile(r)}<span><strong>${name} ›</strong><small>${text}</small></span></button>`).join('')}</div>
+ <div class="lifeGrid">${[['duet','雙人默契','用六個問題，找到今天一起做的事。',1],['quest','神秘任務',notebook.awards[localDay()+'quest']?'今天已收集葉子，再抽一件小事。':'給日常一個小小的變化。',3],['journal','心情與出走日記','留下了 '+notebook.notes.length+' 篇紀錄。',0],['vista','隨機看風景','不用出門，也能看看臺灣。',2]].map(([id,name,text,r])=>`<button data-nav="${id}">${artTile(r)}<span><strong>${name} ›</strong><small>${text}</small></span></button>`).join('')}${typeof memoryCards==='function'?memoryCards():''}</div>
  <p class="sub">夥伴和日記只存在這台裝置的瀏覽器，清除網站資料會移除紀錄。</p></section>`
 }
 function questPage(){
